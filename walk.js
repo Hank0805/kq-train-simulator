@@ -78,7 +78,8 @@ function stickers(int){let map=null;int.scene.traverse(m=>{if(m.isMesh&&/ads/.te
   for(const c of CARS){if(c.n)break;const V=[],U=[],I=[],mv=[];for(const[a,b,f]of[c.k===1||c.k===8?[13.948,15.148,1]:[13.763,14.963,1],[2.637,3.837,0]])for(const sg of[1,-1])for(const li of[0,1]){const x=(a+b)/2+(li-.5)*(b-a)/2,n=V.length/3,d=(li+(sg<0?2:0)+f)%4,u0=(d*510+1)/2048,u1=(d*510+503)/2048;for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){V.push(x+sg*i*.15,2.927+j*.035,-sg*1.303);U.push(i<0?u0:u1,j<0?1937/2048:1821/2048);}I.push(n,n+1,n+2,n,n+2,n+3);mv.push([n,(li?1:-1)*.585,sg===(c.k===8?1:-1)?1:-1]);}
   const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);const m=new T.Mesh(g,mt);m.frustumCulled=false;m.matrixAutoUpdate=false;INTS[c.k].add(m);STK.L.push({m,mv,V:Float32Array.from(V)});}doorPose();}
 // 2100形の乗降ドア。S.sd は開く側(1: 三崎口でホームのある側、-1: 反対側)、S.door は開き具合
-function doorPose(){const e=S.door*S.door*(3-2*S.door),t=S.sd>0?e:0,u=S.sd<0?e:0;for(const[n,s,x]of DOORS)n.position.x=x+s*.585*t;if(D2)for(const q of D2.L){q.m.matrix.makeTranslation(q.s*.585*u,0,0).multiply(q.B);q.m.matrixWorldNeedsUpdate=true;}
+let doorAt=-1;                                                    // いま見えているドアの開き具合
+function doorPose(){doorAt=S.door;const e=S.door*S.door*(3-2*S.door),t=S.sd>0?e:0,u=S.sd<0?e:0;for(const[n,s,x]of DOORS)n.position.x=x+s*.585*t;if(D2)for(const q of D2.L){q.m.matrix.makeTranslation(q.s*.585*u,0,0).multiply(q.B);q.m.matrixWorldNeedsUpdate=true;}
   if(STK)for(const s of STK.L){const a=s.m.geometry.attributes.position;for(const[n,q,g]of s.mv)for(let i=n;i<n+4;i++)a.setX(i,s.V[i*3]+q*(g>0?t:u));a.needsUpdate=true;}}
 // 反対側のドア。ふだんは車体と1つのまとまりで描き、開く駅にいる間だけ切り離す(model/door2.json は walk/build/door2.py が調べた三角形の番号)。ファイルが無ければ、反対側は開かない
 let D2=null;
@@ -191,7 +192,8 @@ for(const e of['pointerdown','keydown'])addEventListener(e,()=>{if(!Q.go){Q.go=1
 function adapt(raw){if(raw>250||!Q.go)return;Q.acc+=raw;Q.n++;if(Q.acc<900)return;const ms=Q.acc/Q.n;Q.fps=1000/ms;Q.acc=Q.n=0;if(S.q!=='auto')return;if(Q.cool>0){Q.cool--;return;}if(ms>25&&Q.s>.55){Q.s=Math.max(.55,Q.s*.86);Q.cool=1;size(true);}else if(ms<17.2&&Q.s<Q.max&&!Q.top){Q.s=Math.min(Q.max,Q.s*1.1);Q.cool=3;size(true);}else if(ms>19&&ms<=25)Q.top=1;}
 let last=0,ready=false,ex=0;const KGD=new Float32Array(9);
 function frame(now){requestAnimationFrame(frame);const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(!ready||!$('sheet').hidden){if(DR&&(DR.on||DR.P))DR.mute();if(WX)WX.mute();return;}size();if(DR&&!(LN&&LN.hold))DR.tick(raw/1000);
-  if(S.door!==S.doorTo){S.door=clamp(S.door+Math.sign(S.doorTo-S.door)*Math.min(.25,raw/1000)/2.4,0,1);doorPose();shadowAt=null;}
+  if(S.door!==S.doorTo){S.door=clamp(S.door+Math.sign(S.doorTo-S.door)*Math.min(.25,raw/1000)/2.4,0,1);}
+  if(S.door!==doorAt){doorPose();shadowAt=null;}      // 値だけを書きかえた所(途中の駅から運転を始めるなど)でも、見た目を必ず合わせる
   if(S.door1!==S.doorTo1){S.door1=clamp(S.door1+Math.sign(S.doorTo1-S.door1)*Math.min(.25,raw/1000)/2.4,0,1);shadowAt=null;}
   if(!S.sit&&!(LN&&LN.hold)){let x=J.x+(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=J.y+(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),m=Math.hypot(x,y);if(m>.08){if(m>1){x/=m;y/=m;m=1;}const v=(K.ShiftLeft||m>.94?3.1:2.0)*dt,c=Math.cos(S.yaw),s=Math.sin(S.yaw),d=step((x*c+y*s)*v,(y*c-x*s)*v);walkD+=d;S.bob=(S.bob||0)+d;if(walkD>.72){walkD=0;const w=S.at&&S.at.w;noise(.09,w==='car'?420:w==='p1'||w==='p2'?900:700,.10);}if(!moved&&d>0){moved=true;hintT=Math.min(hintT,1.2);}}
     S.y=lerp(S.y,S.y0,1-Math.exp(-dt*12));if(!S.at)S.at=floorAt(S.x,-S.z,S.y0);}
