@@ -12,7 +12,7 @@ K.pass=A=>{const{D,X,LN,V1,V2,homeAt}=A,S=X.S,P={on:false,d:0,run:0,v:null,dir:1
   // カーブで出せる速さ。先頭から最後尾までと、少し先(ブレーキの分だけ余裕がある)のいちばん低い値
   const bend=u=>{const a=at(u-15),b=at(u),c=at(u+15),k=Math.atan2(c[1]-b[1],c[0]-b[0])-Math.atan2(b[1]-a[1],b[0]-a[0]),t=Math.abs(Math.atan2(Math.sin(k),Math.cos(k)))/15;return t>1/4000?Math.sqrt(LAT/t):TOP;};
   const goal=()=>{const[h]=ends(),U=LN().us(P.lane,LN().S1-1);let v=TOP;for(let i=0;i<=4;i++)v=Math.min(v,bend(h-P.dir*i*36));for(const q of[30,70,120,180]){const u=h+P.dir*q;if(u<U)v=Math.min(v,Math.sqrt(bend(u)**2+2*BR*q));}return v;};
-  P.home=()=>{if(!P.on)return;const v=P.v;P.on=P.close=false;P.hid='';v.place(0,homeAt(v));v.lead(1);(v===V1?K.trA:K.trB).value.copy(keep.tr);S[v.dt]=keep.dt;S[v.dr]=clamp(keep.dt+(keep.dt?-.004:.004),0,1);A.reset();mute();if(!wait||wait<20)wait=30;};
+  P.home=()=>{if(P.sh){P.sh.stop();P.sh=null;}if(!P.on)return;const v=P.v;P.on=P.close=false;P.hid='';v.place(0,homeAt(v));v.lead(1);(v===V1?K.trA:K.trB).value.copy(keep.tr);S[v.dt]=keep.dt;S[v.dr]=clamp(keep.dt+(keep.dt?-.004:.004),0,1);A.reset();mute();if(!wait||wait<20)wait=30;};
   const spawn=()=>{const o=D.V===V1?V2:V1,L=LN();if(!o||!o.ok())return false;const a=L.su(D.lane,D.V.F0+D.d),b=L.su(D.lane,D.V.HEAD+D.d),[h,t]=D.dir>0?[b,a]:[a,b],sl=h+D.dir*GAP,e=sl+D.dir*(LEN+25);if(e<L.S0||e>L.S1-5||!same(t,e))return false;
     const tr=(o===V1?K.trA:K.trB).value;keep={dt:S[o.dt],tr:tr.clone()};S[o.dt]=0;S[o.dr]=.004;P.v=o;P.hid=o===V1?'k':'t';P.dir=-D.dir;P.lane=P.dir>0?'main':'1';const u=L.us(P.lane,sl);P.d=u-(P.dir>0?o.HEAD:o.F0);P.on=true;P.n++;P.sp=goal();tt=0;P.run=0;lu=null;o.lead(P.dir);o.under(5000);o.place(P.d,at);if(K.info)K.info.set(P.hid,{dir:P.dir,st:0,i:1});return true;};P.spawn=spawn;
   // p: 場所。そこを相手の電車が通っているか、もうすぐ通るか
@@ -25,12 +25,13 @@ K.pass=A=>{const{D,X,LN,V1,V2,homeAt}=A,S=X.S,P={on:false,d:0,run:0,v:null,dir:1
     // カメラから見て、通り過ぎて遠くへ行ったら消す
     const c=X.cam.position,s=L.so(c.x,-c.z)[0],uc=L.us(P.lane,s),past=(t-uc)*P.dir,front=(uc-h)*P.dir;P.close=past<130&&front<150;if(P.run>25&&(past>680||front>1700||s<1200)){gone();return;}
     // 音: 先頭が来たときの風、通る間のごう音、台車ごとの音
-    const near=Math.max(0,past,front),out=!(S.at&&S.at.w==='car')||D.out;sound(near,P.sp+Math.abs(D.v),out);
-    const k=(h-uc)*P.dir;if(lu!==null&&S.snd&&P.sp>3){if(lu<0&&k>=0)X.noise(.35,out?420:190,out?.16:.10);for(let i=0;i<8;i++)for(const y of[3.2,15.2]){const z=i*18+y;if(lu<z&&k>=z)X.noise(.05,out?700:300,out?.045:.02);}}lu=k;};
+    const near=Math.max(0,past,front),out=!(S.at&&S.at.w==='car')||D.out;const rel=P.sp+Math.abs(D.v),SD=D.SD,pv=P.v===V1?'k':'t';if(SD&&!P.sh&&front<82&&front>-4&&P.sp>3)P.sh=SD.passby(pv,front,rel,out);if(P.sh)P.sh.set(front,rel,out);      // 音声集の通過音。無ければ下の計算の音
+    sound(near,rel,out);
+    const k=(h-uc)*P.dir;if(lu!==null&&S.snd&&P.sp>3&&!P.sh){if(lu<0&&k>=0)X.noise(.35,out?420:190,out?.16:.10);for(let i=0;i<8;i++)for(const y of[3.2,15.2]){const z=i*18+y;if(lu<z&&k>=z)X.noise(.05,out?700:300,out?.045:.02);}}lu=k;};
   const U_0=()=>LN().us(P.lane,LN().S0+40),gone=()=>{P.home();wait=55+Math.random()*60;};
   // ---- 音(計算で作った物)
   const mute=()=>{if(C)C.g.gain.setTargetAtTime(0,C.c.currentTime,.12);};P.mute=mute;
   const sound=(near,v,out)=>{const c=X.AC();if(!c)return;if(!C){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*.9+(Math.random()*2-1)*.1;a[i]=l*3.4;}const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=true;f.type='lowpass';g.gain.value=0;s.connect(f).connect(g).connect(c.destination);s.start();C={c,f,g};}
-    const t=c.currentTime,q=S.snd?1:0,w=1/(1+(near/16)**2);C.f.frequency.setTargetAtTime(out?500+1500*w:260+260*w,t,.06);C.g.gain.setTargetAtTime(q*w*Math.min(1,v/36)*(out?.34:.17),t,.05);};
+    const t=c.currentTime,q=S.snd&&!P.sh?1:0,w=1/(1+(near/16)**2);C.f.frequency.setTargetAtTime(out?500+1500*w:260+260*w,t,.06);C.g.gain.setTargetAtTime(q*w*Math.min(1,v/36)*(out?.34:.17),t,.05);};
   return P;};
 })();

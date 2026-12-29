@@ -15,19 +15,20 @@ K.ride=A=>{const{D,X}=A,S=X.S,{tip,fade,sheet,el,$,CARS}=X,TOP=95/3.6,LAT=1.2,B1
   const stopv=r=>r<=0?0:r<R0?Math.sqrt(2*B0*r):Math.sqrt(2*B0*R0+2*B1*(r-R0)),vt=d=>Math.min(lim(d),stopv((D.goal-d)*D.dir));
   // 目標の速さに合わせる。返す値は km/h/s(drive.js の加速度と同じ単位)
   const ctl=()=>{if(R.st!=='go')return D.v>0?-3:0;const k=D.v*3.6,r=(D.goal-D.d)*D.dir,up=3.5*Math.min(1,38/Math.max(k,1));if(r<=.015)return -1.4;const t=vt(D.d),t1=vt(D.d+D.dir*Math.max(.4,D.v*.3)),ff=D.v>.4&&t1<t?D.v*(t1-t)/Math.max(.4,D.v*.3):0,rs=.045+.0009*k+.00001*k*k+(D.gr||0)*35.3,m=((t-D.v)*.9+(t-D.v<.8?ff:0))*3.6+rs;return clamp(m,-3.8,up);};
-  const open=q=>{const V=A.V(),w=q?A.want(q):A.mine(),same=w===A.mine();R.op=V===D.V1||same||!!X.two;if(R.op){A.side(same?1:-1);S[V.dt]=1;X.noise(.9,500,.05);}};
+  const air=()=>{if(!(D.SD&&D.SD.doorOk(A.V()===D.V1?'k':'t')))X.noise(.9,500,.05);};      // 音声集(sound.js)が使えるときは、そちらがドアの動きを見て鳴らす。閉まってからブザーが鳴り、2.3 秒で発車
+  const open=q=>{const V=A.V(),w=q?A.want(q):A.mine(),same=w===A.mine();R.op=V===D.V1||same||!!X.two;if(R.op){A.side(same?1:-1);S[V.dt]=1;air();}};
   const plan=()=>{const n=nextOf(D.dir,D.d);R.to=n;D.goal=n?n.d:D.d;D.nx=null;};
   const setSt=(s,t=0)=>{R.st=s;R.left=t;};
   // 三崎口から見て +o の側(2番線側)は、品川方へ進むとき左
   const exit=q=>{const w=q?A.want(q):A.mine();return w*D.dir>0?'左':'右';};
   // 電車の行先(前面の表示と同じ。上りは泉岳寺、急行の下りは逗子・葉山)。乗れるのは品川・金沢八景まで
   const bound=dir=>dir>0?K.info?'泉岳寺':name(last()):TY&&TY.dest(-1)?TY.dest(-1)[0]:name(low());R.bound=bound;
-  R.stop=()=>{const e=(D.d-D.goal)*D.dir;if(D.run<3&&Math.abs(e)>1)return;D.eb=0;D.done=1;if(X.S.snd)X.noise(.5,900,.05);R.q=R.to?R.to.q:R.q;open(R.q);plan();setSt('open',STAY);tip(R.to?name(R.q)+'です':name(R.q)+'です。折り返し、'+bound(-D.dir)+'ゆきになります',5);};
+  R.stop=()=>{const e=(D.d-D.goal)*D.dir;if(D.run<3&&Math.abs(e)>1)return;D.eb=0;D.done=1;if(X.S.snd&&!(D.SD&&D.SD.ok('release')))X.noise(.5,900,.05);R.q=R.to?R.to.q:R.q;open(R.q);plan();setSt('open',STAY);tip(R.to?name(R.q)+'です':name(R.q)+'です。折り返し、'+bound(-D.dir)+'ゆきになります',5);};
   // 終点での折り返し。最後の駅では、上り線から下り線へ移る(実際の折り返し方ではない)
   const turn=()=>{const go=()=>{D.dir=-D.dir;const L=D.dir<0?'1':'main',d=R.q?pos(R.q,D.dir):0;if(L!==D.lane||Math.abs(d-D.d)>.01){A.carry(()=>{D.lane=L;D.d=d;A.place();});const V=A.V();S[V.dr]=1;open(R.q);}A.V().lead(D.dir);A.reset();plan();setSt('open',8);tip(bound(D.dir)+'ゆきです',5);};if(R.q){setSt('turn');fade(()=>{if(D.ride)go();});}else go();};
   R.tick=dt=>{const V=A.V();
-    if(R.st==='open'){if(!aboard()){R.left=Math.max(R.left,5);return;}R.left-=dt;if(R.left>0)return;if(!R.to){turn();return;}const c=CARS[S.at.k-1];if(R.op&&Math.abs(c.iy(S.x,-S.z))>1.05){R.left=1.5;tip('ドアのそばから離れてください',2);return;}S[V.dt]=0;X.noise(.9,500,.05);setSt('shut');}
-    else if(R.st==='shut'){if(!aboard()){S[V.dt]=1;setSt('open',5);return;}if(S[V.dr]<.01){D.done=0;D.run=0;D.jolt=0;R.told=0;setSt('go');tip('次は、'+name(R.to.q)+'です',5);}}
+    if(R.st==='open'){if(!aboard()){R.left=Math.max(R.left,5);return;}R.left-=dt;if(R.left>0)return;if(!R.to){turn();return;}const c=CARS[S.at.k-1];if(R.op&&Math.abs(c.iy(S.x,-S.z))>1.05){R.left=1.5;tip('ドアのそばから離れてください',2);return;}S[V.dt]=0;air();setSt('shut');}
+    else if(R.st==='shut'){if(!aboard()){S[V.dt]=1;setSt('open',5);return;}if(S[V.dr]<.01){if(D.SD&&(R.left+=dt)<2.3)return;D.done=0;D.run=0;D.jolt=0;R.told=0;setSt('go');tip('次は、'+name(R.to.q)+'です',5);}}
     else if(R.st==='go'){const r=(D.goal-D.d)*D.dir;if(!R.told&&r<420&&D.v>3){R.told=1;tip(`まもなく、${name(R.to.q)}です。お出口は${exit(R.to.q)}側です`,6);}}
     D.n=D.v<.01?-Math.round(V.NB*.6):D.a>.15?clamp(Math.round(D.a/.7),1,5):D.a<-.15?-clamp(Math.round(-D.a/4*V.NB),1,V.NB):0;};
   R.text=()=>{const e=(D.goal-D.d)*D.dir,to=(TY?TY.T[TY.ty].n+' ':'')+bound(D.dir)+'ゆき';if(R.st==='go')return['次は '+name(R.to.q),`${to} ${Math.round(D.v*3.6)}\u00a0km/h・あと\u00a0${e<1000?Math.round(e/10)*10+'\u00a0m':(e/1000).toFixed(1)+'\u00a0km'}`];
