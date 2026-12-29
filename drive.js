@@ -98,5 +98,7 @@ K.drive=X=>{const{S,CARS,TR,sc,$,el,tip,fade,sheet,cam}=X,N=()=>X.N1K();
   // 天気を変えたとき: 電車を三崎口の停止位置に置いた形で f を行い、終わったら元の場所へ戻す
   D.parked=f=>{const d=D.d;if(P)P.home();if(d)V.place(0,V.tk==='1'?t1:t2);try{f();}finally{if(d)place();shd=shf=1e9;}};
   D.SC=SC=K.score?K.score({D,X,V:()=>V,grad:d=>LN()&&d>170?(zu(151.5+d)-zu(8+d))/143.5*D.dir:0}):null;
-  if(K.ride)D.R=K.ride({D,X,LN,SL,dU,dD,want,mine:()=>mine(),side,side3:(c,w)=>(V===V1?c.side:(c.k===8?1:-1)*(w===mine()?1:-1))*Math.PI/2,carry,place,end,ui,snd:q=>snd(q),V:()=>V,use:v=>D.use(v),reset:()=>{shd=shf=1e9;clk=[];}});if(K.pass&&V2)D.P=P=K.pass({D,X,LN,V1,V2,homeAt:v=>v.tk==='1'?t1:t2,reset:()=>{shd=shf=1e9;}});return D;};
+  if(K.ride)D.R=K.ride({D,X,LN,SL,dU,dD,want,mine:()=>mine(),side,side3:(c,w)=>(V===V1?c.side:(c.k===8?1:-1)*(w===mine()?1:-1))*Math.PI/2,carry,place,end,ui,snd:q=>snd(q),V:()=>V,use:v=>D.use(v),reset:()=>{shd=shf=1e9;clk=[];}});if(K.pass&&V2)D.P=P=K.pass({D,X,LN,V1,V2,homeAt:v=>v.tk==='1'?t1:t2,reset:()=>{shd=shf=1e9;}});
+  // 車内放送とドアチャイム(voice.js)。お出口: 三崎口から見て +o の側(2番線側)は、品川方へ進むとき左
+  if(K.voice){const VO=D.VO=K.voice({D,X,exit:q=>(q?want(q):mine())*D.dir>0?'左':'右',mine:k=>V.dr===k}),t0=D.tick;D.tick=dt=>{t0(dt);VO.tick(dt);};}return D;};
 })();

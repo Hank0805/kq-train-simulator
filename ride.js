@@ -20,16 +20,18 @@ K.ride=A=>{const{D,X}=A,S=X.S,{tip,fade,sheet,el,$,CARS}=X,TOP=95/3.6,LAT=1.2,B1
   const setSt=(s,t=0)=>{R.st=s;R.left=t;};
   // 三崎口から見て +o の側(2番線側)は、品川方へ進むとき左
   const exit=q=>{const w=q?A.want(q):A.mine();return w*D.dir>0?'左':'右';};
-  R.stop=()=>{const e=(D.d-D.goal)*D.dir;if(D.run<3&&Math.abs(e)>1)return;D.eb=0;D.done=1;if(X.S.snd)X.noise(.5,900,.05);R.q=R.to?R.to.q:R.q;open(R.q);plan();setSt('open',STAY);tip(R.to?name(R.q)+'です':name(R.q)+'です。折り返し、'+(D.dir>0?name(low()):name(last()))+'ゆきになります',5);};
+  // 電車の行先(前面の表示と同じ。上りは泉岳寺、急行の下りは逗子・葉山)。乗れるのは品川・金沢八景まで
+  const bound=dir=>dir>0?K.info?'泉岳寺':name(last()):TY&&TY.dest(-1)?TY.dest(-1)[0]:name(low());R.bound=bound;
+  R.stop=()=>{const e=(D.d-D.goal)*D.dir;if(D.run<3&&Math.abs(e)>1)return;D.eb=0;D.done=1;if(X.S.snd)X.noise(.5,900,.05);R.q=R.to?R.to.q:R.q;open(R.q);plan();setSt('open',STAY);tip(R.to?name(R.q)+'です':name(R.q)+'です。折り返し、'+bound(-D.dir)+'ゆきになります',5);};
   // 終点での折り返し。最後の駅では、上り線から下り線へ移る(実際の折り返し方ではない)
-  const turn=()=>{const go=()=>{D.dir=-D.dir;const L=D.dir<0?'1':'main',d=R.q?pos(R.q,D.dir):0;if(L!==D.lane||Math.abs(d-D.d)>.01){A.carry(()=>{D.lane=L;D.d=d;A.place();});const V=A.V();S[V.dr]=1;open(R.q);}A.V().lead(D.dir);A.reset();plan();setSt('open',8);tip((D.dir>0?name(last()):name(low()))+'ゆきです',5);};if(R.q){setSt('turn');fade(()=>{if(D.ride)go();});}else go();};
+  const turn=()=>{const go=()=>{D.dir=-D.dir;const L=D.dir<0?'1':'main',d=R.q?pos(R.q,D.dir):0;if(L!==D.lane||Math.abs(d-D.d)>.01){A.carry(()=>{D.lane=L;D.d=d;A.place();});const V=A.V();S[V.dr]=1;open(R.q);}A.V().lead(D.dir);A.reset();plan();setSt('open',8);tip(bound(D.dir)+'ゆきです',5);};if(R.q){setSt('turn');fade(()=>{if(D.ride)go();});}else go();};
   R.tick=dt=>{const V=A.V();
     if(R.st==='open'){if(!aboard()){R.left=Math.max(R.left,5);return;}R.left-=dt;if(R.left>0)return;if(!R.to){turn();return;}const c=CARS[S.at.k-1];if(R.op&&Math.abs(c.iy(S.x,-S.z))>1.05){R.left=1.5;tip('ドアのそばから離れてください',2);return;}S[V.dt]=0;X.noise(.9,500,.05);setSt('shut');}
     else if(R.st==='shut'){if(!aboard()){S[V.dt]=1;setSt('open',5);return;}if(S[V.dr]<.01){D.done=0;D.run=0;D.jolt=0;R.told=0;setSt('go');tip('次は、'+name(R.to.q)+'です',5);}}
     else if(R.st==='go'){const r=(D.goal-D.d)*D.dir;if(!R.told&&r<420&&D.v>3){R.told=1;tip(`まもなく、${name(R.to.q)}です。お出口は${exit(R.to.q)}側です`,6);}}
     D.n=D.v<.01?-Math.round(V.NB*.6):D.a>.15?clamp(Math.round(D.a/.7),1,5):D.a<-.15?-clamp(Math.round(-D.a/4*V.NB),1,V.NB):0;};
-  R.text=()=>{const e=(D.goal-D.d)*D.dir,to=(TY?TY.T[TY.ty].n+' ':'')+(D.dir>0?name(last()):name(low()))+'ゆき';if(R.st==='go')return['次は '+name(R.to.q),`${to}\u00a0・ ${Math.round(D.v*3.6)}\u00a0km/h\u00a0・ あと\u00a0${e<1000?Math.round(e/10)*10+'\u00a0m':(e/1000).toFixed(1)+'\u00a0km'}`];
-    return[name(R.q),R.st==='shut'?'ドアが閉まります':!aboard()?'降りている間は、電車が待っています':R.to?`${to}\u00a0・ 発車まで\u00a0${Math.max(1,Math.ceil(R.left))}秒`:'終点です。まもなく折り返します'];};
+  R.text=()=>{const e=(D.goal-D.d)*D.dir,to=(TY?TY.T[TY.ty].n+' ':'')+bound(D.dir)+'ゆき';if(R.st==='go')return['次は '+name(R.to.q),`${to} ${Math.round(D.v*3.6)}\u00a0km/h・あと\u00a0${e<1000?Math.round(e/10)*10+'\u00a0m':(e/1000).toFixed(1)+'\u00a0km'}`];
+    return[name(R.q),R.st==='shut'?'ドアが閉まります':!aboard()?'降りている間は、電車が待っています':R.to?`${to} 発車まで\u00a0${Math.max(1,Math.ceil(R.left))}秒`:'終点です。まもなく折り返します'];};
   // 乗り始める。v: 電車、q: 駅(null は三崎口)、dir: 1 品川方・-1 三崎口ゆき、keep: いま乗っている電車でそのまま出発
   R.start=(v,q,dir,keep)=>{const L0=A.SL().filter(q=>!q.skip);if(!q)dir=1;else if(q===L0[L0.length-1])dir=-1;const wn=TY?TY.use(name(q),TY.ter(TY.sel)===name(q)?1:dir):'';if(q&&q===low())dir=1;if(!keep)X.leave();else if(D.on)A.end(false);A.use(v);const V=A.V(),d=pos(q,dir),lane=q&&dir<0?'1':'main',mv=()=>{D.lane=lane;D.d=d;A.place();};
     if(keep)A.carry(mv);else mv();Object.assign(D,{on:true,ride:1,ctl,out:0,dir,v:0,a:0,n:-3,eb:0,auto:0,run:0,jolt:0,ebUsed:0,lag:0,done:1,up:false,mi:false});R.q=q;A.side(1);if(!keep||S[V.dr]<.5||q)S[V.dr]=1;open(q);plan();V.lead(dir);
