@@ -10,8 +10,8 @@ K.ride=A=>{const{D,X}=A,S=X.S,{tip,fade,sheet,el,$,CARS}=X,TOP=95/3.6,LAT=1.2,B1
   const VL={};const limits=()=>{const V=A.V(),key=V.tk+D.lane;if(VL[key])return VL[key];const L=A.LN(),end=L?L.us(D.lane,L.S1-1):320,n=Math.floor(end/5),P=[],o=new Float32Array(n+1).fill(TOP);for(let i=0;i<=n;i++)P.push(D.at(i*5));
     for(let i=3;i<=n-3;i++){const a=P[i-3],b=P[i],c=P[i+3],k=Math.atan2(c[1]-b[1],c[0]-b[0])-Math.atan2(b[1]-a[1],b[0]-a[0]),t=Math.abs(Math.atan2(Math.sin(k),Math.cos(k)))/15;if(t>1/4000)o[i]=Math.min(TOP,Math.sqrt(LAT/t));}
     const w=Math.ceil((V.HEAD-V.F0)/5),m=new Float32Array(n+1);for(let i=0;i<=n;i++){let x=TOP;for(let j=i;j<=Math.min(n,i+w);j++)x=Math.min(x,o[j]);m[i]=x;}      // m[i]: 1号車の先が i*5 m にあるとき
-    const f=m.slice(),g=m.slice();for(let i=n-1;i>=0;i--)f[i]=Math.min(f[i],Math.sqrt(f[i+1]**2+2*B1*5));for(let i=1;i<=n;i++)g[i]=Math.min(g[i],Math.sqrt(g[i-1]**2+2*B1*5));return VL[key]={f,g,n};};
-  const lim=d=>{const L=limits(),i=clamp((A.V().F0+d)/5,0,L.n-1.001),a=i|0,q=D.dir>0?L.f:L.g;return q[a]+(q[a+1]-q[a])*(i-a);};
+    const f=m.slice(),g=m.slice();for(let i=n-1;i>=0;i--)f[i]=Math.min(f[i],Math.sqrt(f[i+1]**2+2*B1*5));for(let i=1;i<=n;i++)g[i]=Math.min(g[i],Math.sqrt(g[i-1]**2+2*B1*5));return VL[key]={f,g,m,n};};
+  const lim=d=>{const L=limits(),i=clamp((A.V().F0+d)/5,0,L.n-1.001),a=i|0,q=D.dir>0?L.f:L.g;return q[a]+(q[a+1]-q[a])*(i-a);};R.lim=lim;R.raw=d=>{const L=limits();return L.m[clamp(Math.round((A.V().F0+d)/5),0,L.n)];};      // R.lim, R.raw: 採点(score.js)も使う。raw は手前のブレーキを入れない、その場所のカーブの速さ
   const stopv=r=>r<=0?0:r<R0?Math.sqrt(2*B0*r):Math.sqrt(2*B0*R0+2*B1*(r-R0)),vt=d=>Math.min(lim(d),stopv((D.goal-d)*D.dir));
   // 目標の速さに合わせる。返す値は km/h/s(drive.js の加速度と同じ単位)
   const ctl=()=>{if(R.st!=='go')return D.v>0?-3:0;const k=D.v*3.6,r=(D.goal-D.d)*D.dir,up=3.5*Math.min(1,38/Math.max(k,1));if(r<=.015)return -1.4;const t=vt(D.d),t1=vt(D.d+D.dir*Math.max(.4,D.v*.3)),ff=D.v>.4&&t1<t?D.v*(t1-t)/Math.max(.4,D.v*.3):0,rs=.045+.0009*k+.00001*k*k+(D.gr||0)*35.3,m=((t-D.v)*.9+(t-D.v<.8?ff:0))*3.6+rs;return clamp(m,-3.8,up);};
