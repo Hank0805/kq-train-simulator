@@ -63,6 +63,10 @@ K.n1kInt=(buf,X,N)=>{const n=new DataView(buf).getUint32(0,true),H=JSON.parse(ne
     for(const e of G)if(use.includes(e.g)){const m=new T.Mesh(e.near,mc[e.m]=mc[e.m]||mat(e.m,car));m.userData.lod=[e.near,e.far];m.matrixAutoUpdate=false;m.receiveShadow=e.m!=='i_glass';m.name=e.g+'/'+e.m;(/^i[cn][18]?$/.test(e.g)?cab:room).add(m);L.push(m);}
     for(const g of[room,cab]){g.matrixAutoUpdate=false;g.visible=false;c.g.add(g);}IN[k]={room,cab,L,far:0,mats:mc};if(k===1||k===8){const c=IN[k];nm(c,1);nm(c,0);}}
   return IN;};
+// 乗降ドアの隙間をふさぐ黒いゴム(形は walk/build/seal1k.py)。点に板の番号(aR.z)を付けて、kqDoor でドアと一緒に動かす
+K.n1kSeal=(J,N)=>{if(!J||!N.IN)return;const V=[],I=[],L=[],Q=[],v=J.v,i=J.i;for(const c of J.c)for(const z of[1,-1])for(const l of[1,-1]){const n=V.length/3;for(let a=0;a<v.length;a+=3){V.push(c+v[a]*l,v[a+1],v[a+2]*z);Q.push(0,0,a<J.n*3?((z<0?1:3)+(l<0?1:0))/6.375:0,0);}for(const q of J.s)L.push(q,q*1.03,q*1.05);for(let a=0;a<i.length;a+=3)I.push(n+i[a],n+i[a+(l*z>0?1:2)],n+i[a+(l*z>0?2:1)]);}
+  const G=new T.BufferGeometry,F=(a,k)=>new T.Float32BufferAttribute(a,k);G.setAttribute('position',F(V,3));G.setAttribute('color',F(L,3));G.setAttribute('aR',F(Q,4));G.setIndex(I);
+  for(const c of N.cars){const e=N.IN[c.k];if(!e)continue;const m=new T.MeshBasicMaterial({vertexColors:true});m.onBeforeCompile=s=>{s.uniforms.uDo=c.u.uDo;s.uniforms.uHd=c.u.uHd;s.vertexShader=s.vertexShader.replace('#include <common>',DV+'#include <common>').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=kqDoor();');};m.customProgramCacheKey=()=>'n1ks';const o=new T.Mesh(G,m);o.name='seal';o.frustumCulled=false;o.matrixAutoUpdate=false;e.room.add(o);}};
 K.n1k=(buf,X)=>{const n=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),B=4+n,root=new T.Group,G={},cars=[];
   const A=(o,C,s,k,nz=true)=>new T.BufferAttribute(new C(buf,B+o,s*k),k,nz);
   for(const g of H.groups){const q=new Uint16Array(buf,B+g.p,g.nv*4),p=new Float32Array(g.nv*3);for(let i=0;i<g.nv;i++)for(let j=0;j<3;j++)p[i*3+j]=g.lo[j]+q[i*4+j]/65535*g.sc[j];
