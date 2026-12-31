@@ -22,7 +22,7 @@ K.t2100=X=>{const{CARS,KCAR,TRAIN,TR}=X,F0=TR.tracks[1].stop_front_s,HEAD=F0+144
   // 編成を、停止位置から品川方へ d m 動かす。at(S) は線路の中心[東, 北, 高さ]。車両は台車の中心2点で線路に乗せる
   const place=(d,at)=>{if(!ok)levels();const mv=Math.abs(d)>1e-4;for(const c of cars){const k=c.k,dr=k===8?1:-1,x=xc(k),p=at(sX(x-6)+d),q=at(sX(x+6)+d),u=c.u;
       c.M.makeTranslation((p[0]+q[0])/2,((p[2]||0)+(q[2]||0))/2,-(p[1]+q[1])/2).multiply(MZ.makeRotationY(Math.atan2(q[1]-p[1],q[0]-p[0]))).multiply(MZ.makeRotationZ(Math.atan2((q[2]||0)-(p[2]||0),Math.hypot(q[0]-p[0],q[1]-p[1])))).multiply(MO.makeTranslation(off(k),0,0));if(k===8)c.M.multiply(MR);
-      u.cI.value.copy(c.M).invert();c.g.matrix.copy(c.M);c.g.updateMatrixWorld(true);c.c.set(8.985,2,0).applyMatrix4(c.M);const s=sOf(k,8.985)+d,out=s>84;u.uMv.value.set(sOf(k,0),dr,d,mv?at.dk?at.dk(s):1:0);u.uDay.value=mv?day(s):DAY[k];
+      K.pose(c);c.g.updateMatrixWorld(true);c.c.set(8.985,2,0).applyMatrix4(c.M);const s=sOf(k,8.985)+d,out=s>84;u.uMv.value.set(sOf(k,0),dr,d,mv?at.dk?at.dk(s):1:0);u.uDay.value=mv?day(s):DAY[k];
       if(out&&mv){u.bA.value.set(-160,.35,-9.5);u.bB.value.set(160,60,9.5);}else{u.bA.value.copy(c.b0[0]);u.bB.value.copy(c.b0[1]);u.bA.value.x-=d*dr;u.bB.value.x-=d*dr;}
       const e=mv&&out&&k<5?KCAR[7].env:c.car.env;if(e&&c.env!==e){c.env=e;for(const m of c.mats)m.envMap=e;}
       for(const j of[0,1]){q1.setFromMatrixPosition(c.M);u.uSh.value[j].copy(c.sh?c.sh[j]:q1).sub(q1);}if(!c.ao)c.ao=under(c);c.ao.visible=mv&&s>HEAD+4;}
@@ -38,7 +38,7 @@ K.t2100=X=>{const{CARS,KCAR,TRAIN,TR}=X,F0=TR.tracks[1].stop_front_s,HEAD=F0+144
     // 針: 速度計と、圧力計の白い針(ブレーキ)。場所は src/cab_fine.py が出す「計器の中心」
     for(const [P,at] of[[ND,[17.5255,2.0165,-.8612]],[PD,[17.5261,2.0173,-.6529]]]){const G=new T.Group,b=new T.Matrix4().makeBasis(V3(0,0,1),V3(.566,.8244,0),V3(-.8244,.566,0)).setPosition(...at);G.matrixAutoUpdate=false;G.matrix.copy(b);const s=new T.Shape([[-.0013,P===ND?-.005:-.016],[.0013,P===ND?-.005:-.016],[.0005,.0425],[-.0005,.0425]].map(p=>new T.Vector2(...p))),mt=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide}),n=new T.Mesh(new T.ShapeGeometry(s),mt(0x9a9a94)),h=new T.Mesh(new T.CircleGeometry(P===ND?.0104:.0033,24),mt(P===ND?0x84847e:0x6a6a62));n.position.z=.0012;h.position.z=.0018;G.add(n,h);const it=X.INTS[k];(it||g).add(G);P.push(n);}}
   const needle=v=>{for(const n of ND)n.rotation.z=(135-270*Math.min(150,v)/140)*PI/180;},press=v=>{for(const n of PD)n.rotation.z=(135-270*Math.min(1000,v)/1000)*PI/180;};needle(0);press(0);
-  const R1=new T.Matrix4,R2=new T.Matrix4,hset=()=>{for(const h of HD){R1.makeTranslation(PV[0],PV[1],0).multiply(R2.makeRotationZ(h.a)).multiply(R2.makeTranslation(-PV[0],-PV[1],0)).multiply(h.B);h.P.updateMatrixWorld(true);R2.copy(h.P.matrixWorld).invert().multiply(KCAR[h.k-1].M);h.m.matrixAutoUpdate=false;h.m.matrix.copy(R2).multiply(R1);h.m.updateMatrixWorld(true);}};
+  const R1=new T.Matrix4,R2=new T.Matrix4,hset=()=>{for(const h of HD){R1.makeTranslation(PV[0],PV[1],0).multiply(R2.makeRotationZ(h.a)).multiply(R2.makeTranslation(-PV[0],-PV[1],0)).multiply(h.B);h.P.updateMatrixWorld(true);R2.copy(h.P.matrixWorld).invert().multiply(KCAR[h.k-1].u.cM.value);h.m.matrixAutoUpdate=false;h.m.matrix.copy(R2).multiply(R1);h.m.updateMatrixWorld(true);}};
   const handle=(t,k)=>{let f=0;for(const h of HD){const a=h.k===k?(33-t)*PI/180:0;if(Math.abs(a-h.a)>1e-5){h.a=a;f=1;}}if(f)hset();};      // t: 目盛り板に垂直が0度、奥(車の前、+x)が+。運転していない側は、停めてあるときの33度
   return{cars,place,shot,lead,needle,press,handle,sOf,HEAD,F0,LS,HD,ND,AX:[2.985,14.985],AX8:[2.615,14.615]};};
 })();
