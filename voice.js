@@ -24,7 +24,7 @@ K.voice=A=>{const{D,X}=A,S=X.S,U={on:true,log:[],chimes:0},sy=window.speechSynth
   const doors=()=>{for(const k in pd){const v=S[to[k]];if(v===pd[k][0])continue;pd[k][0]=v;const o=v>.5;if(o?S[k]>.5:S[k]<.5)continue;      // 形だけを一度に変えたとき(出発する駅を選んだときなど)は鳴らさない
       chime(o,k);if(!o&&D.on&&A.mine(k))say('ドアが閉まります。ご注意ください。',true);}};
   // 着いたとき。乗車モードでは、開くチャイムのあとに話す
-  const arrive=()=>{const n=yomi(cur),t=`${n}、${n}です。`+(cur===end&&D.dir<0?'ご乗車、ありがとうございました。':'');cur='';if(D.ride)wt=[1.1,t];else say(t,true);};
+  const arrive=()=>{const n=yomi(cur),t=`${n}、${n}です。`+(cur===end&&D.dir<0||cur==='泉岳寺'?'ご乗車、ありがとうございました。':'');cur='';if(D.ride)wt=[1.1,t];else say(t,true);};
   U.tick=dt=>{doors();if(!D.on){if(seg||trip){seg=cur='';st=trip=0;wt=null;hush();}return;}if(wt&&(wt[0]-=dt)<=0){say(wt[1],true);wt=null;}
     const r=D.ride?D.R:null;if(cur&&(r?r.st==='open':D.done&&D.v===0&&Math.abs(D.d-D.goal)<12))arrive();if(r?r.st!=='go':D.done||D.v<=0)return;if(trip&&trip!==D.dir)trip=0;
     const q=r?r.to&&r.to.q:D.nx,nm=q?q.name:D.dir<0?end:'';if(!nm)return;const e=(D.goal-D.d)*D.dir,key=D.dir+nm,n=yomi(nm);

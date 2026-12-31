@@ -21,7 +21,7 @@ K.ride=A=>{const{D,X}=A,S=X.S,{tip,fade,sheet,el,$,CARS}=X,TOP=95/3.6,LAT=1.2,B1
   const setSt=(s,t=0)=>{R.st=s;R.left=t;};
   // 三崎口から見て +o の側(2番線側)は、品川方へ進むとき左
   const exit=q=>{const w=q?A.want(q):A.mine();return w*D.dir>0?'左':'右';};
-  // 電車の行先(前面の表示と同じ。上りは泉岳寺、急行の下りは逗子・葉山)。乗れるのは品川・金沢八景まで
+  // 電車の行先(前面の表示と同じ。上りは泉岳寺、急行の下りは逗子・葉山)。乗れるのは泉岳寺・金沢八景まで
   const bound=dir=>dir>0?K.info?'泉岳寺':name(last()):TY&&TY.dest(-1)?TY.dest(-1)[0]:name(low());R.bound=bound;
   R.stop=()=>{const e=(D.d-D.goal)*D.dir;if(D.run<3&&Math.abs(e)>1)return;D.eb=0;D.done=1;if(X.S.snd&&!(D.SD&&D.SD.ok('release')))X.noise(.5,900,.05);R.q=R.to?R.to.q:R.q;open(R.q);plan();setSt('open',STAY);tip(R.to?name(R.q)+'です':name(R.q)+'です。折り返し、'+bound(-D.dir)+'ゆきになります',5);};
   // 終点での折り返し。最後の駅では、上り線から下り線へ移る(実際の折り返し方ではない)
