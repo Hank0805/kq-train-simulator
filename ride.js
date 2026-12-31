@@ -39,14 +39,14 @@ K.ride=A=>{const{D,X}=A,S=X.S,{tip,fade,sheet,el,$,CARS}=X,TOP=95/3.6,LAT=1.2,B1
     if(!keep){const c=CARS[V.B+3],p=c.w(V===D.V1?14.16:14.363,-.1,V.h);S.sit=null;S.cab=0;S.x=p.x;S.z=p.z;S.y=S.y0=p.y;S.pit=0;const w=q?A.want(q):A.mine(),a=A.side3(c,w);S.yaw=c.yaw-Math.PI/2+a*1.62;S.at={h:p.y,w:'car',k:V.B+4};}
     A.ui(true,1);A.snd(true);A.reset();setSt('open',keep?5:10);tip(wn?wn:keep?'まもなく発車します':'「座る」は、座席のそばで出ます。まもなく発車します',5);};
   // やめる
-  R.quit=()=>{if(R.st!=='go'){const n=name(R.q);A.end(false);S[A.V().dt]=R.op?1:0;if(!R.op&&R.q)R.out(true);tip(n+'で乗車モードを終わりました',3);return;}const n=name(R.to.q),g=el('div','','grid'),b=(t,f)=>{const o=el('button',t);o.onclick=()=>{sheet();if(f)fade(f);};g.append(o);};b('乗り続ける');b(`${n}まで進む(早送り)`,()=>R.skip());b('三崎口にもどって終わる',()=>{const V=A.V();A.end(true);X.go(V.go);});sheet([el('h2','走っている途中です'),g]);};
+  R.quit=()=>{if(R.st!=='go'){const n=name(R.q);A.end(false);S[A.V().dt]=R.op?1:0;if(!R.op&&R.q)R.out(true);tip(n+'で乗車モードを終わりました',3);return;}const n=name(R.to.q),g=el('div','','grid'),b=(t,f)=>{const o=el('button',t);o.onclick=()=>{sheet();if(f)fade(f);};g.append(o);};b('乗り続ける');b(`${n}まで進む(早送り)`,()=>R.skip());b(D.PK&&D.PK.on?'電車を検車区にもどして終わる':'三崎口にもどって終わる',()=>D.back());sheet([el('h2','走っている途中です'),g]);};
   R.skip=()=>{A.carry(()=>{D.d=D.goal;A.place();});D.v=D.a=0;D.run=9;A.reset();R.stop();};
   // 反対側のドアが開く駅で、ドアを動かせない車両のとき: ホームと車内を行き来するボタン
   R.out=off=>{const q=R.q,L=A.LN();if(!q||!L)return;const w=A.want(q),V=A.V();if(off){const c=CARS[(S.at?S.at.k:V.B+4)-1],s0=L.so(c.w(9,0,0).x,-c.w(9,0,0).z)[0],q=L.land(s0,(D.lane==='1'?L.od(s0):0)+w*2.75,D.lane),s=q.s,o=q.o,[E,N]=L.pt(s,o),b=L.pt(s+1,o);S.sit=null;S.cab=0;S.at=null;S.x=E;S.z=-N;S.y=S.y0=q.h;S.yaw=Math.atan2(-(b[0]-E),b[1]-N)-w*Math.PI/2;S.pit=0;R.car=c.k;}else{const c=CARS[(R.car||V.B+4)-1],p=c.w(V===D.V1?14.16:14.363,0,V.h);S.x=p.x;S.z=p.z;S.y=S.y0=p.y;S.at={h:p.y,w:'car',k:c.k};}};
   R.gap=()=>R.st==='open'&&!R.op?aboard()?'ホームに出る':'電車に戻る':'';
   R.list=list;R.last=last;R.aboard=aboard;
   // 駅と電車と行き先を選ぶ
-  let vi=0,dr=1;R.menu=()=>{const VS=[D.V1,D.V2].filter(v=>v&&v.ok());if(!VS.length)return;const h=[el('h2','電車に乗る')],ok=q=>!TY||TY.ok(name(q),TY.sel),L=A.SL().filter(q=>!q.skip&&ok(q)),hi=L[L.length-1],lo=TY&&TY.ter(TY.sel)?L[0]:null;vi=Math.min(vi,VS.length-1);const tg=(ts,i,f)=>X.pick(ts,i,k=>{f(k);R.menu();});
+  let vi=0,dr=1;R.menu=w=>{const VS=[D.V1,D.V2].filter(v=>v&&v.ok());if(!VS.length)return;if(w)vi=Math.max(0,VS.indexOf(w));const h=[el('h2','電車に乗る')],ok=q=>!TY||TY.ok(name(q),TY.sel),L=A.SL().filter(q=>!q.skip&&ok(q)),hi=L[L.length-1],lo=TY&&TY.ter(TY.sel)?L[0]:null;vi=Math.min(vi,VS.length-1);const tg=(ts,i,f)=>X.pick(ts,i,k=>{f(k);R.menu();});
     h.push(el('p','電車は自動で走ります。車内を歩いたり座ったりしながら移動できます。駅ではドアが開き、降りている間は電車が待ちます。'));if(VS.length>1)h.push(el('h2','電車'),tg(VS.map(v=>v.n),vi,k=>vi=k));if(TY)h.push(...TY.pick(X,A.SL(),()=>R.menu()));if(L.length)h.push(el('h2','行き先'),tg([name(hi)+'ゆき(上り)',name(lo)+'ゆき(下り)'],dr>0?0:1,k=>dr=k?-1:1));h.push(el('h2','乗る駅'));const g=el('div','','grid');for(const q of[null,...L]){if(!q&&(dr<0&&L.length||!ok(null))||q&&(q===hi&&dr>0||q===lo&&dr<0))continue;const b=el('button',name(q));b.onclick=()=>{sheet();fade(()=>R.start(VS[vi],q,dr));};g.append(b);}h.push(g);sheet(h);};
   return R;};
 })();

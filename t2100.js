@@ -32,7 +32,7 @@ K.t2100=X=>{const{CARS,KCAR,TRAIN,TR}=X,F0=TR.tracks[1].stop_front_s,HEAD=F0+144
   const find=(k,re)=>{let r=null;TRAIN[k-1].traverse(m=>{if(m.isMesh&&re.test(m.material.name))r=r||m;});return r;},own=[find(8,/head_light/),find(1,/tail_on/)],L2=[[1,own[0]],[8,own[1]]].map(([k,s])=>{if(!s)return null;const c=KCAR[k-1],o=s.material,m=K.trainMat(o,false,c);m.emissive.copy(o.emissive);m.emissiveIntensity=o.emissiveIntensity;m.polygonOffset=true;m.polygonOffsetFactor=-1.5;m.polygonOffsetUnits=-3;if(c.env)m.envMap=c.env;c.mats.push(m);
       s.updateMatrixWorld(true);const q=new T.Mesh(s.geometry,m);q.matrixAutoUpdate=false;q.matrix.copy(s.matrixWorld).premultiply(new T.Matrix4().copy(KCAR[(k===1?8:1)-1].M).invert());q.visible=false;TRAIN[k-1].add(q);return q;}),own0=own.map(m=>m?m.material.emissiveIntensity:0);const tc=own[1]&&own[1].material.color.clone(),tr=new T.Color(.0176,.0052,.006);      // tr: 消えている尾灯の色(src/build_car.py の tail_red)
   
-  const lead=dir=>{for(const m of L2)if(m)m.visible=dir<0;own.forEach((m,i)=>{if(m)m.material.emissiveIntensity=dir<0?own0[i]*.02:own0[i];});if(own[1])own[1].material.color.copy(dir<0?tr:tc);};
+  const lead=dir=>{for(const m of L2)if(m)m.visible=dir<0;own.forEach((m,i)=>{if(m)m.material.emissiveIntensity=dir<1?own0[i]*.02:own0[i];});if(own[1])own[1].material.color.copy(dir<1?tr:tc);};
   // 運転台: ハンドルと、速度計の針。針の絵は消してある(walk/build/dial2100.py)。目盛りは 0〜140 km/h が 270度
   const HD=[],ND=[],PD=[];for(const k of[1,8]){const g=TRAIN[k-1],I=KCAR[k-1].M.clone().invert();g.traverse(m=>{if(m.userData.mc&&m.isMesh){m.updateMatrixWorld(true);HD.push({m,k,B:I.clone().multiply(m.matrixWorld),P:m.parent,a:0});}});
     // 針: 速度計と、圧力計の白い針(ブレーキ)。場所は src/cab_fine.py が出す「計器の中心」
