@@ -223,7 +223,9 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last,dt=Math.min(
   if(!S.sit&&!(LN&&LN.hold)){let x=J.x+(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=J.y+(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),m=Math.hypot(x,y);if(m>.08){if(m>1){x/=m;y/=m;m=1;}const v=(K.ShiftLeft||m>.94?3.1:2.0)*dt,c=Math.cos(S.yaw),s=Math.sin(S.yaw),d=step((x*c+y*s)*v,(y*c-x*s)*v);walkD+=d;S.bob=(S.bob||0)+d;if(walkD>.72){walkD=0;const w=S.at&&S.at.w;noise(.09,w==='car'?420:w==='p1'||w==='p2'?900:700,.10);}if(!moved&&d>0){moved=true;hintT=Math.min(hintT,1.2);}}
     S.y=lerp(S.y,S.y0,1-Math.exp(-dt*12));if(!S.at)S.at=floorAt(S.x,-S.z,S.y0);}
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').hidden=true;}
-  cam.position.set(S.x,S.y+EYE+(S.sit?0:Math.sin((S.bob||0)*8.7)*.012),S.z);{const c=S.at&&S.at.w==='car'?CARS[S.at.k-1]:null;cam.rotation.set(S.pit+(c&&c.gr?c.gr*Math.cos(S.yaw+PI/2-c.yaw):0),S.yaw,0,'YXZ');}
+  cam.position.set(S.x,S.y+EYE+(S.sit?0:Math.sin((S.bob||0)*8.7)*.012),S.z);{const c=S.at&&S.at.w==='car'?CARS[S.at.k-1]:null;cam.rotation.set(S.pit+(c&&c.gr?c.gr*Math.cos(S.yaw+PI/2-c.yaw):0),S.yaw,0,'YXZ');
+    // 加速とブレーキの力で、目線が進む向きへ傾く(drive.js の D.sw)。座っているときは小さい
+    const w=c&&DR&&DR.on&&DR.sw&&DR.sw.x&&(S.at.k>8)===(DR.V.B>0)?DR.sw:null;if(w){const m=w.x*(S.sit?.55:1),t=w.t*(S.sit?.8:1),cy=Math.cos(S.yaw),sy=Math.sin(S.yaw);cam.position.x+=w.u[0]*m;cam.position.z+=w.u[1]*m;cam.rotation.x+=t*(w.u[0]*sy+w.u[1]*cy);cam.rotation.z-=t*(w.u[0]*cy-w.u[1]*sy);}}
   const DO=DR&&DR.on&&DR.out?DR.cam():null;if(DO){cam.position.copy(DO[0]);cam.up.set(0,1,0);cam.lookAt(DO[1]);}
   if(S.view){const v=S.view;cam.fov=v.fov;cam.updateProjectionMatrix();cam.position.set(...v.p);cam.up.set(0,1,0);cam.lookAt(v.t[0],v.t[1],v.t[2]);}      // 開発用: 写真と同じカメラ
   // 車内は近い車両だけ描く。離れた車両の窓は、中が見えない濃いガラスにする
