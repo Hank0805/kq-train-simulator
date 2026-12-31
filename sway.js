@@ -26,7 +26,7 @@ K.sway=X=>{const{D,S,CARS,LN,V:tr}=X,W={n:0,TN,pose:1},get=(k,d)=>{try{return lo
   // 車輪が a から b まで進む間に越えた所。0 なし、1 継ぎ目、2 クロッシング、3 先端
   const over=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b),I=(s)=>s>lo&&s<=hi;let r=null,near=0;for(const t of TN[D.lane]||TN.main){if(Math.abs(t[1]-hi)>90)continue;if(I(t[1]))return[2,t[2]];if(t[0]&&I(t[0]))r=[3,t[2]];const e=Math.sign(t[1]-t[0]);if(t[0]&&(I(t[0]-e*2.5)||I(t[1]+e*4.5)))r=r||[1,0];if(hi>Math.min(t[0]||t[1],t[1])-9&&hi<Math.max(t[0],t[1])+9)near=1;}      // 分岐の前と後ろの継ぎ目
     if(!r&&!near&&W.jt==='25'&&Math.floor((hi-7.3)/25)!==Math.floor((lo-7.3)/25))r=[1,0];return r;};
-  const eyeK=()=>S.at&&S.at.w==='car'&&(S.at.k>8)===(own.B>0)?S.at.k-own.B:0;
+  const eyeK=()=>S.at&&S.at.w==='car'&&S.at.k>own.B&&S.at.k<=own.B+own.N?S.at.k-own.B:0;
   // dt 秒進める。D.tick の先頭で呼ぶ(車体を線路に置く前に、傾きを決めておく)
   W.step=dt=>{if(!D.on||!W.lv||dt<=0){if(own)W.clear();v0=D.on?D.v*D.dir:0;d0=D.d;n0=D.n;rl=0;if(D.sw)D.sw.e=0;return;}if(own!==D.V){W.clear();own=D.V;L=mk();d0=D.d;v0=D.v*D.dir;n0=D.n;}
     const v=D.v,vS=v*D.dir;let aS=clamp((vS-v0)/dt,-2.2,2.2);v0=vS;const dd=D.d-d0;d0=D.d;if(Math.abs(dd)>v*dt*3+4){for(const o of L){for(const k of KEY)o[k]=[0,0];o.t=[0,0,0,0];o.tv=[0,0,0,0];}aS=0;}
@@ -37,7 +37,7 @@ K.sway=X=>{const{D,S,CARS,LN,V:tr}=X,W={n:0,TN,pose:1},get=(k,d)=>{try{return lo
       // 継ぎ目と分岐
       if(dd&&v>.3&&v<60)for(let i=0;i<2;i++)for(const e of[-1.05,1.05]){const b=su(u[i]+e),a=su(u[i]+e-dd),r=over(a,b);if(!r)continue;W.n++;const F=i===hi?1:-1,st=r[0]===2?1.7:r[0]===3?1.15:1;o['b'+i][1]+=.11*st*jv*g;o.z[1]+=.0035*st*jv*g;o.p[1]+=F*.0008*st*jv*g;
           if(r[1]){const j=r[1]*(r[0]===2?-.55:1)*.030*jv*g;o.y[1]+=j/2;o.w[1]-=F*j/12;o.r[1]+=j*.42;}
-          const kf=D.dir>0?8:1,dk=Math.abs(k-(D.out?kf:E||kf));if(X.hit&&(dk<1||(D.out?dk<3:dk<2)&&e>0))X.hit(Math.min(1,v/6)*(dk<1?1:D.out?.6:.3)*(r[0]===2?1.25:r[0]===3?.9:.8),r[0]);}
+          const kf=D.dir>0?own.N:1,dk=Math.abs(k-(D.out?kf:E||kf));if(X.hit&&(dk<1||(D.out?dk<3:dk<2)&&e>0))X.hit(Math.min(1,v/6)*(dk<1?1:D.out?.6:.3)*(r[0]===2?1.25:r[0]===3?.9:.8),r[0]);}
       const zF=pv(uF)*gv,zB=pv(uB)*gv,yF=pl(uF+3e3*(k&1))*gv,yB=pl(uB+3e3*(k&1))*gv,tg={z:(zF+zB)/2,p:(zF-zB)/12+kp*aS,y:(yF+yB)/2+.02*aU*g,r:1.2*RAD*g*aU+(yF+yB)*.16,w:-(yF-yB)/12-(aF-aB)*.004*g,b0:0,b1:0,h:aU*g};
       const wn=[6.4,6.4,own.B?5.2:5.75,own.B?5.2:5.75];
       for(let i=0;i<n;i++){for(const q of KEY){const s=o[q],w=6.283185*BM[q][0],a=w*w*(tg[q]-s[0])-2*BM[q][1]*w*s[1];s[1]+=a*h;s[0]+=s[1]*h;o.a[q]=a;}

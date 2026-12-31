@@ -5,7 +5,7 @@
 const MIX={k:{mot:1.15,run:1.0},t:{mot:.95,run:1.15}},ALL=.85;
 // A: {D, X, V: いまの電車, mine(k)}
 K.sound=A=>{const{D,X}=A,S=X.S,P={k:[{},{}],t:[{},{}]},U={n:{},log:[]};const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-  const f=()=>A.V()===D.V1?'k':'t';let C=null,out,bus,fx,cp;
+  const f=()=>A.V().snd;let C=null,out,bus,fx,cp;
   // ---- 読み込み。q.m: 見出し、q.b: 解凍した音
   const load=(v,i)=>{const q=P[v][i];if(q.p)return q.p;return q.p=fetch(`snd/${v}${i}.bin`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{const d=new DataView(b);if(d.getUint32(0)!==0x4b515331)throw 0;const n=d.getUint32(4,true);q.m=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n)));q.d=b;q.o=8+n;q.b={};q.w={};}).catch(()=>{q.bad=true;});};
   const dec=(v,i,k)=>{const q=P[v][i];if(!q.m||q.w[k])return;q.w[k]=1;const m=q.m[k];let c=C;if(m.lo&&O)try{c=new O(1,1,24000);}catch(e){}const one=(c,no)=>{const b=q.d.slice(q.o+m.o,q.o+m.o+m.n);const r=c.decodeAudioData(b,x=>{if(q.b)q.b[k]=x;},no);if(r&&r.catch)r.catch(()=>{});};one(c,()=>{if(c!==C)one(C,()=>{});});};
@@ -34,11 +34,12 @@ K.sound=A=>{const{D,X}=A,S=X.S,P={k:[{},{}],t:[{},{}]},U={n:{},log:[]};const O=w
       if(Math.abs(e)>li||m.p>end){kill(k,.045);m=null;U.n.re=(U.n.re||0)+1;}else{const r=sync(m.p)&&z>5?clamp(v/z,.96,1.04):1;if(Math.abs(r-m.r)>.002){m.r=r;m.s.playbackRate.setValueAtTime(r,now);}}}
     if(!m){let p=tOf(q,v);const sl=(vAt(q,Math.min(p+.5,end))-vAt(q,p))*2,df=sl-a,li=sync(p)?Math.max(.8,v*.04):1.6;if(Math.abs(df)>.5&&v>3)p=tOf(q,clamp(v-Math.sign(df)*li*.8,0,119));p=clamp(p,0,end-.2);const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=0;set(g.gain,1,.045);s.connect(g).connect(mg[k]);s.start(0,p);mt[k]={s,g,p,t:now,r:1,w,e:0};}};U.mt=mt;
   // ---- 出来事の音
-  const pd={door:S.doorTo,door1:S.doorTo1},VF={door:'t',door1:'k'};let here='',bz=0;
+  const TO={door:'doorTo',door1:'doorTo1',door5:'doorTo5'},pd={door:S.doorTo,door1:S.doorTo1,door5:S.doorTo5},VF={door:'t',door1:'k',door5:'k'};      // 1500形(door5)の音は、同じ三菱のインバーターを使う新1000形の物で代用(推定)
+let here='',here5=0,bz=0;
   // ドアの動きを音に合わせる。[動き始め, 動き終わり](秒)。音の波形から: 空気の音のあとに動き出し、終わりの「ドン」で止まる
-  const DM={k:{o:[.5,2.5],c:[.5,3.35]},t:{o:[.32,2.3],c:[.3,3.17]}},dm={k:9,t:9};
-  U.move=(k,h)=>{const v=VF[k],to=k==='door'?S.doorTo:S.doorTo1,a=DM[v][to>.5?'o':'c'],t0=dm[v];dm[v]=t0+h;return clamp(S[k]+Math.sign(to-S[k])*Math.max(0,t0+h-Math.max(a[0],t0))/(a[1]-a[0]),0,1);};
-  const doors=()=>{for(const k in pd){const to=k==='door'?S.doorTo:S.doorTo1;if(to===pd[k])continue;pd[k]=to;const o=to>.5,v=VF[k];if(o?S[k]>.5:S[k]<.5)continue;dm[v]=0;if(D.on&&v===f())bz=o?0:1;const ch=!D.VO||D.VO.on;shot((o?'open':'close')+(ch?'':'_dry'),{g:here===v?.8:.5},v);U.log.push((o?'開':'閉')+v);if(U.log.length>60)U.log.shift();air(24);}};
+  const DM={k:{o:[.5,2.5],c:[.5,3.35]},t:{o:[.32,2.3],c:[.3,3.17]}},dm={door:9,door1:9,door5:9};
+  U.move=(k,h)=>{const v=VF[k],to=S[TO[k]],a=DM[v][to>.5?'o':'c'],t0=dm[k];dm[k]=t0+h;return clamp(S[k]+Math.sign(to-S[k])*Math.max(0,t0+h-Math.max(a[0],t0))/(a[1]-a[0]),0,1);};
+  const doors=()=>{for(const k in pd){const to=S[TO[k]];if(to===pd[k])continue;pd[k]=to;const o=to>.5,v=VF[k];if(o?S[k]>.5:S[k]<.5)continue;dm[k]=0;if(D.on&&k===A.V().dr)bz=o?0:1;const ch=!D.VO||D.VO.on;shot((o?'open':'close')+(ch?'':'_dry'),{g:here===v?.8:.5},v);U.log.push((o?'開':'閉')+v);if(U.log.length>60)U.log.shift();air(24);}};
   U.buzz=()=>shot('buzzer',{g:D.ride?.5:.75});      // ドアが閉まって .9 秒あとに合図のブザー(音声集の「発車」の間合い)
   U.notch=(j,big)=>{const n=j===0?'out':'in';shot(n,{g:(big?.3:.55),at:.05,r:1+.02*j});};
   let hn=null;U.horn=on=>{if(on){if(hn)return;const e=shot('electric',{g:D.out?1:.8});hn={e,t:performance.now()};hn.i=setTimeout(()=>{if(hn){hn.a=shot('air',{g:D.out?1:.75});}},350);}else if(hn){clearTimeout(hn.i);if(!hn.a&&hn.e)hn.e.stop(.12);hn=null;}};U.toot=()=>shot('short',{g:.8});
@@ -51,12 +52,12 @@ K.sound=A=>{const{D,X}=A,S=X.S,P={k:[{},{}],t:[{},{}]},U={n:{},log:[]};const O=w
     lset(cw,0,'comp_l',cpr&&t-ct>2.4?g:0);if(cpr&&co&&t-ct>2.4){co.stop(.12);co=null;}};let cw='k';
   // ブレーキの空気。bk: かけている、bl: 遅くなって空気ブレーキに替わった
   let bk=false,bl=false,fl=null,fn=0,lv={up:0,dn:0},pw=0,idle=0,bases=0;
-  U.tick=dt=>{here=S.at&&S.at.w==='car'?S.at.k<=8?'t':'k':'';doors();if(!C){C=X.AC();if(!C)return;build();}
+  U.tick=dt=>{here=S.at&&S.at.w==='car'?S.at.k<=8?'t':'k':'';here5=S.at&&S.at.w==='car'?S.at.k:0;doors();if(!C){C=X.AC();if(!C)return;build();}
     if(!bases){bases=1;setTimeout(()=>{const a=f(),b=a==='k'?'t':'k',L=['open','close'];load(a,0).then(()=>{warm(a,0,L);return load(b,0);}).then(()=>warm(b,0,L));},D.on?0:2500);}
-    const v=f(),on=!!D.on,k=D.v*3.6,ins=on&&here===v&&!D.out,cab=on&&!D.ride&&!D.out,M=MIX[v];
+    const v=f(),on=!!D.on,k=D.v*3.6,ins=on&&D.mineK(here5)&&!D.out,cab=on&&!D.ride&&!D.out,M=MIX[v];
     if(on&&!P[v][1].p){const o=v==='k'?'t':'k';if(P[o][1].b){P[o][1]={};for(const id in LP)if(id[0]===o)lset(o,1,id.slice(1),0);}load(v,1).then(()=>warm(v,1));}if(on&&P[v][0].m)warm(v,0,['idle','buzzer','electric','air','short','in','out','apply','release','joint','comp','comp_l','flange','close_dry','open_dry']);
     if(!on&&here&&P[here][0].m)warm(here,0,['idle']);
-    if(D.VO&&!D.VO.on)for(const q of['k','t'])if(P[q][0].m)warm(q,0,['close_dry','open_dry']);if(D.P&&D.P.on)warm(D.P.v===D.V1?'k':'t',0,['passby']);
+    if(D.VO&&!D.VO.on)for(const q of['k','t'])if(P[q][0].m)warm(q,0,['close_dry','open_dry']);if(D.P&&D.P.on)warm(D.P.v.snd,0,['passby']);
     const talk=D.VO&&performance.now()<(D.VO.till||0);set(bus.gain,S.snd&&C.state==='running'?talk?.6:1:0,talk?.15:.4);set(fx.gain,talk?.65:1,.15);
     // 走る力: + 力行、− 回生ブレーキ
     let F=0;if(on&&S[A.V().dr]<.05){if(D.ride)F=D.a>.35||pw>0&&D.a>.15?clamp(D.a/3.5,.1,1):D.a<-.35||pw<0&&D.a<-.15?-clamp(-D.a/4,.1,1):0;else F=D.eb?0:D.n>0?clamp(D.a/3.5,.12,1)*(D.a>.05||D.v<1?1:0):D.n<0&&D.v>0?-clamp(-D.a/4,.1,1):0;}if(F<0&&k<4)F=0;pw=F;

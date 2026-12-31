@@ -20,7 +20,7 @@ K.voice=A=>{const{D,X}=A,S=X.S,U={on:true,log:[],chimes:0},sy=window.speechSynth
   const chime=U.chime=(open,k)=>{if(!U.on||!S.snd)return;U.chimes++;U.last=open?'開':'閉';if(D.SD&&D.SD.doorOk(k==='door'?'t':'k'))return;const C=X.AC();if(!C||C.state!=='running')return;const v=.085*(S.at&&S.at.w==='car'?1:.4);for(let i=0;i<(open?1:2);i++){bell(740,.03+i*.66,v);bell(587,.36+i*.66,v);}};
   // ---- 放送。seg: いま案内している駅、st: 1 「次は」のあと・2 「まもなく」のあと
   const T=()=>D.TY&&D.TY.T[D.TY.ty],dest=()=>D.R&&D.R.bound?D.R.bound(D.dir):D.dir>0?'泉岳寺':T()&&T().dn?T().dn[0]:'三崎口',end='三崎口';
-  let seg='',cur='',st=0,trip=0,wt=null;const pd={door:[S.doorTo,0],door1:[S.doorTo1,0]},to={door:'doorTo',door1:'doorTo1'};
+  let seg='',cur='',st=0,trip=0,wt=null;const pd={door:[S.doorTo,0],door1:[S.doorTo1,0],door5:[S.doorTo5,0]},to={door:'doorTo',door1:'doorTo1',door5:'doorTo5'};
   const doors=()=>{for(const k in pd){const v=S[to[k]];if(v===pd[k][0])continue;pd[k][0]=v;const o=v>.5;if(o?S[k]>.5:S[k]<.5)continue;      // 形だけを一度に変えたとき(出発する駅を選んだときなど)は鳴らさない
       chime(o,k);if(!o&&D.on&&A.mine(k))say('ドアが閉まります。ご注意ください。',true);}};
   // 着いたとき。乗車モードでは、開くチャイムのあとに話す

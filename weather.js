@@ -38,7 +38,7 @@ const still=N=>{const e=N.G['cab/k_plain'];if(!e)return null;const P=e.a.positio
   const A=e.i.array;for(let i=0;i<A.length;i+=3)for(const j of[1,2]){const a=find(A[i]),b=find(A[i+j]);if(a!==b)U[b]=a;}const bb=new Map;for(let i=0;i<n;i++){if(P.getX(i)<17.2)continue;const r=find(i),y=P.getY(i),z=P.getZ(i),b=bb.get(r)||[9,-9,9,-9];bb.set(r,[Math.min(b[0],z),Math.max(b[1],z),Math.min(b[2],y),Math.max(b[3],y)]);}
   const S=new Set;for(const[r,b]of bb)if(BX.some(q=>q.every((v,i)=>Math.abs(v-b[i])<.006)))S.add(r);const L=[e.i,e.f].map(I=>{const J=[];for(let i=0;i<I.array.length;i+=3)if(S.has(find(I.array[i])))J.push(i);return{I,J,o:J.map(i=>I.array.slice(i,i+3))};});
   return{n:S.size,set:hide=>{for(const q of L){q.J.forEach((i,j)=>{for(let k=0;k<3;k++)q.I.array[i+k]=hide?q.o[j][0]:q.o[j][k];});q.I.needsUpdate=true;}}};};
-K.weather=X=>{const{sc,cam,S}=X,o={names:['晴れ','くもり','雨'],m:0,v:M[0]},SD0=K.sunDir.clone();let RA=null,ST=null,hid=false,ph=0,run=0,half=0;const WM={};
+K.weather=X=>{const{sc,cam,S}=X,o={names:['晴れ','くもり','雨'],m:0,v:M[0]},SD0=K.sunDir.clone();let RA=null,ST=null,hid=false,ph=0,run=0,half=0;const WM={},cars=k=>k>16?X.N5&&X.N5()&&X.N5().cars[k-17]:k>8?X.N1K()&&X.N1K().cars[k-9]:X.KCAR()[k-1];
   o.pref=v=>{try{if(v===undefined){const q=+localStorage.getItem('kq_wx');return q===1||q===2?q:0;}localStorage.setItem('kq_wx',v);}catch{}return 0;};
   o.set=m=>{const v=o.v=M[m]||M[0];o.m=M[m]?m:0;K.sun[0].intensity=v.I;K.sun[1].intensity=v.c?1:0;if(v.c)K.sun[1].color.setRGB(v.c,v.w,v.g);else K.sun[1].color.setRGB(1,.933,.827);
     if(v.w)K.sunDir.set(-.03,.999,.02).normalize();else K.sunDir.copy(SD0);K.noShadow=v.c&&!v.w;      // 雨のときは、影の画像で雨のかかる所を見分ける
@@ -48,21 +48,22 @@ K.weather=X=>{const{sc,cam,S}=X,o={names:['晴れ','くもり','雨'],m:0,v:M[0]
   o.out=x=>o.v.c?Math.max(o.v.out,x/(1+o.v.g)):x;
   o.inn=(ex,car)=>o.v.c&&!car?Math.min(1+.45*o.v.g,2.3/ex):Math.min(1,2.3/ex);
   // ワイパー: 運転中の先頭の運転台か、いま入っている運転台で動かす。k: 車両の番号(1〜8 2100形、9〜16 新1000形、0 なし)
-  const wipe=(k,dt)=>{const N=X.N1K(),t=k>8?1:0;if(k&&!WM[k]){const g=k>8?N&&N.cars[k-9].g:X.TRAIN()[k-1];if(!g)return;WM[k]=wiper(t);g.add(WM[k]);if(k>8){const j=k===9?16:9;if(!WM[j])N.cars[j-9].g.add(WM[j]=wiper(1));if(!ST)ST=still(N);}}
+  const wipe=(k,dt)=>{const N=X.N1K(),t=k>8?1:0;if(k>16||!k&&run>16){const n=X.N5(),j=(k||run)-16;if(run&&run!==k){const u=car(run);if(u)u.uWp.value.x=0;if(run>16)n.wipe(run-16,0);else if(WM[run]){WM[run].userData.pose(0);WM[run].visible=false;}ph=half=0;}run=k;if(!k)return;ph=(ph+dt/K.wipeT)%1;const s=.5-.5*Math.cos(ph*2*Math.PI);n.wipe(j,s);car(k).uWp.value.x=1;car(k).uWp.value.y=ph;const q=ph<.5?0:1;if(q!==half){half=q;if(S.cab===k&&X.noise)X.noise(.16,420,.035);}return;}
+    if(run>16){wipe(0,0);}if(k&&!WM[k]){const g=k>8?N&&N.cars[k-9].g:X.TRAIN()[k-1];if(!g)return;WM[k]=wiper(t);g.add(WM[k]);if(k>8){const j=k===9?16:9;if(!WM[j])N.cars[j-9].g.add(WM[j]=wiper(1));if(!ST)ST=still(N);}}
     if(run&&run!==k){const u=car(run);if(u)u.uWp.value.x=0;if(WM[run]){WM[run].userData.pose(0);WM[run].visible=false;}ph=half=0;}run=k;const h=k>8&&!!ST;if(h!==hid){hid=h;ST.set(h);for(const j of[9,16])if(WM[j])WM[j].visible=h;}
     if(!k)return;WM[k].visible=true;ph=(ph+dt/K.wipeT)%1;WM[k].userData.pose(.5-.5*Math.cos(ph*2*Math.PI));const u=car(k);u.uWp.value.x=1;u.uWp.value.y=ph;const q=ph<.5?0:1;if(q!==half){half=q;if(S.cab===k&&X.noise)X.noise(.16,420,.035);}},
-    car=k=>k>8?X.N1K()&&X.N1K().cars[k-9].u:X.KCAR()[k-1]&&X.KCAR()[k-1].u;
+    car=k=>cars(k)&&cars(k).u;
   // 中から見る窓の雨つぶ。いる車両の窓だけ描く
   const WD={};let inn=0;const drops=nk=>{if(nk===inn)return;if(WD[inn])for(const m of WD[inn])m.visible=false;inn=nk;if(!nk)return;if(!WD[nk]){const L=WD[nk]=[],N=X.N1K(),src=[],mt={},nm=m=>m.isMesh&&(/^glass_(side|front)$/.exec(m.material.name)||[])[0];
-      if(nk>8){if(!N)return;for(const m of N.cars[nk-9].ms)if(nm(m))src.push(m);}else X.TRAIN()[nk-1].traverse(m=>{if(nm(m)&&!X.inside(nk,m))src.push(m);});
+      if(nk>16)return;if(nk>8){if(!N)return;for(const m of N.cars[nk-9].ms)if(nm(m))src.push(m);}else X.TRAIN()[nk-1].traverse(m=>{if(nm(m)&&!X.inside(nk,m))src.push(m);});
       for(const m of src){const q=nm(m)+'_drop',c=mt[q]=mt[q]||(nk>8?N.mat(q,{u:N.cars[nk-9].u,k:nk-8}):K.trainMat(new T.MeshStandardMaterial({name:q}),false,X.KCAR()[nk-1])),d=new T.Mesh(m.userData.lod?m.userData.lod[0]:m.geometry,c);d.position.copy(m.position);d.quaternion.copy(m.quaternion);d.scale.copy(m.scale);d.matrix.copy(m.matrix);d.matrixAutoUpdate=false;d.renderOrder=5;d.name='drop';d.castShadow=false;m.parent.add(d);L.push(d);}}
     for(const m of WD[nk])m.visible=true;};
   // 雨音: 高い「サー」と、屋根をたたく低い音の2つ
   let C=null;const snd=(a,b)=>{const c=X.AC();if(!c)return;if(!C){if(!a&&!b)return;const n=c.sampleRate*3|0,bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(.55+.45*Math.random());const s=c.createBufferSource();s.buffer=bf;s.loop=true;const mk=(ty,f,q)=>{const F=c.createBiquadFilter(),g=c.createGain();F.type=ty;F.frequency.value=f;F.Q.value=q;g.gain.value=0;s.connect(F).connect(g).connect(c.destination);return g;};C={c,a:mk('bandpass',3600,.45),b:mk('lowpass',620,.3)};s.start();}C.a.gain.setTargetAtTime(a,C.c.currentTime,.25);C.b.gain.setTargetAtTime(b,C.c.currentTime,.25);};
   o.mute=()=>{if(C)snd(0,0);};
   o.tick=(dt,nk)=>{const v=o.v;drops(v.w?nk:0);if(!v.c)return;K.wxT.value=(K.wxT.value+dt)%36000;if(!v.w)return;const L=X.LN(),D=X.DR(),N=X.N1K(),tun=L?L.tun:0;if(!RA)RA=rain({...X,h:()=>X.R.domElement.height});RA.tick(dt,tun,nk);
-    const drv=D&&D.on,k0=drv?D.V.B+(D.dir>0?8:1):S.cab||0,k=k0&&(car(k0).uDay.value>.45||ph>.02&&ph<.98&&run===k0)?k0:0;wipe(k,dt);      // 屋根の下に停まっているときは、往復の終わりで止める
-    for(let i=1;i<=16;i++){const u=i>8?N&&N.cars[i-9].u:car(i);if(!u)continue;const t=i>8,j=t?i-8:i,mine=drv&&D.V.B===(t?8:0);u.uWp.value.z=t?1:0;u.uWp.value.w=mine?D.v*D.dir*(t?j===1?-1:1:j===8?1:-1):0;}
+    const drv=D&&D.on,k0=drv?D.V.B+(D.dir>0?D.V.N:1):S.cab||0,k=k0&&(car(k0).uDay.value>.45||ph>.02&&ph<.98&&run===k0)?k0:0;wipe(k,dt);      // 屋根の下に停まっているときは、往復の終わりで止める
+    for(let i=1;i<=22;i++){const u=car(i);if(!u||!u.uWp)continue;const t=i>8,j=i>16?i-16:t?i-8:i,mine=drv&&D.mineK(i);u.uWp.value.z=i>16?2:t?1:0;u.uWp.value.w=mine?D.v*D.dir*(t?j===1?-1:1:j===8?1:-1):0;}
     if(!S.snd||tun>.6){snd(0,0);return;}const p=cam.position,q=X.so(p.x,-p.z),rf=L&&L.cover>.5||S.at&&/^p[12]$/.test(S.at.w)&&q[0]<77||S.at&&/^(st|con)$/.test(S.at.w);if(nk)snd(.012,S.cab?.12:.095);else if(rf)snd(.045,.085);else snd(.070,.035);};
   return o;};
 })();
